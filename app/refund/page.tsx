@@ -15,6 +15,7 @@ const EFFECTIVE = "28 March 2026";
 const CONTACT = "legal@hootling.com";
 
 export default function RefundPage() {
+  const paywallOn = process.env.NEXT_PUBLIC_PAYWALL_ENABLED !== "false";
   return (
     <div className="space-y-6 pb-4">
       <div className="flex items-center gap-3">
@@ -32,14 +33,17 @@ export default function RefundPage() {
         </div>
       </div>
 
-      <p className="text-sm text-zinc-400 leading-relaxed">
-        <strong className="text-zinc-300">
-          As of June 2026, Hootling is free to use.
-        </strong>{" "}
-        No payment is required to access taxi fare estimates or tipping guides,
-        so this policy does not currently apply to most users. It is published
-        for completeness and will apply if paid features are reintroduced.
-      </p>
+      {!paywallOn && (
+        <p className="text-sm text-zinc-400 leading-relaxed">
+          <strong className="text-zinc-300">
+            Hootling is currently free to use.
+          </strong>{" "}
+          No payment is required to access taxi fare estimates or tipping
+          guides, so this policy does not currently apply to most users. It is
+          published for completeness and will apply if paid features are
+          reintroduced.
+        </p>
+      )}
       <p className="text-sm text-zinc-400 leading-relaxed mt-2">
         This Refund Policy supplements our{" "}
         <Link href="/terms" className="text-purple-400 underline">
