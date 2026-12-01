@@ -361,8 +361,8 @@ export default async function TippingCountryPage({
             Get the Complete {countryName} Tipping Guide
           </h2>
           <p className="text-sm text-zinc-400">
-            All 6 scenarios with exact amounts, cultural context, useful phrases
-            in the local language, and a currency reference.
+            All 10 scenarios with exact amounts, cultural context, useful
+            phrases in the local language, and a currency reference.
           </p>
           <Link
             href="/tipping"

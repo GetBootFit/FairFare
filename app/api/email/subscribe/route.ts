@@ -1,20 +1,20 @@
-import { NextRequest } from 'next/server'
-import { Resend } from 'resend'
-import { isRateLimited, getClientIp } from '@/lib/rate-limit'
-import { kvSet } from '@/lib/kv'
+import { NextRequest } from "next/server";
+import { Resend } from "resend";
+import { isRateLimited, getClientIp } from "@/lib/rate-limit";
+import { kvSet } from "@/lib/kv";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** ISO timestamp N days from now */
 function daysFromNow(n: number): string {
-  const d = new Date()
-  d.setDate(d.getDate() + n)
-  return d.toISOString()
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return d.toISOString();
 }
 
 /** Shared footer injected into all nurture emails */
 function footer(email: string): string {
-  const encoded = encodeURIComponent(email)
+  const encoded = encodeURIComponent(email);
   return `
           <tr>
             <td style="padding-top:24px;text-align:center;">
@@ -27,7 +27,7 @@ function footer(email: string): string {
                 <a href="https://www.hootling.com/unsubscribe?email=${encoded}" style="color:#71717a;text-decoration:underline;">Unsubscribe</a>
               </p>
             </td>
-          </tr>`
+          </tr>`;
 }
 
 /** Shared HTML shell */
@@ -68,18 +68,21 @@ function shell(content: string, footerHtml: string): string {
     </tr>
   </table>
 </body>
-</html>`
+</html>`;
 }
 
 // ── Email 1: Welcome (sent immediately) ──────────────────────────────────────
 
 function email1Html(email: string, feature: string): string {
-  const featureLabel = feature === 'tipping' ? 'tipping guides' : 'taxi fare checks'
-  const ctaUrl = feature === 'tipping'
-    ? 'https://www.hootling.com/tipping'
-    : 'https://www.hootling.com/taxi'
+  const featureLabel =
+    feature === "tipping" ? "tipping guides" : "taxi fare checks";
+  const ctaUrl =
+    feature === "tipping"
+      ? "https://www.hootling.com/tipping"
+      : "https://www.hootling.com/taxi";
 
-  return shell(`
+  return shell(
+    `
           <tr>
             <td style="background:#18181b;border:1px solid #27272a;border-radius:16px;padding:32px;">
               <p style="margin:0 0 8px;font-size:22px;font-weight:700;color:#ffffff;">You're in. ✈️</p>
@@ -90,7 +93,7 @@ function email1Html(email: string, feature: string): string {
               <table width="100%" style="border-top:1px solid #27272a;padding-top:24px;">
                 <tr><td style="padding-bottom:16px;">
                   <p style="margin:0 0 4px;font-size:13px;font-weight:600;color:#d4d4d8;">🚕 &nbsp;Instant fare estimates</p>
-                  <p style="margin:0;font-size:13px;color:#71717a;line-height:1.5;">120+ cities covered. Enter any route and get a fair fare range in seconds.</p>
+                  <p style="margin:0;font-size:13px;color:#71717a;line-height:1.5;">160+ cities covered. Enter any route and get a fair fare range in seconds.</p>
                 </td></tr>
                 <tr><td style="padding-bottom:16px;">
                   <p style="margin:0 0 4px;font-size:13px;font-weight:600;color:#d4d4d8;">⚠️ &nbsp;Scam alerts by city</p>
@@ -109,16 +112,20 @@ function email1Html(email: string, feature: string): string {
                 </td></tr>
               </table>
             </td>
-          </tr>`, footer(email))
+          </tr>`,
+    footer(email),
+  );
 }
 
 // ── Email 2: Travel tip (sent 3 days later) ──────────────────────────────────
 
 function email2Html(email: string, feature: string): string {
-  const isTipping = feature === 'tipping'
+  const isTipping = feature === "tipping";
 
   const tip = isTipping
-    ? { headline: '3 tipping mistakes travellers make 💸', body: `
+    ? {
+        headline: "3 tipping mistakes travellers make 💸",
+        body: `
         <p style="margin:0 0 16px;font-size:15px;color:#a1a1aa;line-height:1.6;">
           Quick tips from our tipping research across 50+ countries:
         </p>
@@ -136,9 +143,12 @@ function email2Html(email: string, feature: string): string {
             <p style="margin:0;font-size:13px;color:#71717a;">In Southeast Asia, a $5–10 USD tip for a half-day tour guide is expected even when the tour was prepaid online.</p>
           </td></tr>
         </table>`,
-      ctaLabel: 'Check tipping for my destination →',
-      ctaUrl: 'https://www.hootling.com/tipping' }
-    : { headline: '3 taxi scams to watch for 🚨', body: `
+        ctaLabel: "Check tipping for my destination →",
+        ctaUrl: "https://www.hootling.com/tipping",
+      }
+    : {
+        headline: "3 taxi scams to watch for 🚨",
+        body: `
         <p style="margin:0 0 16px;font-size:15px;color:#a1a1aa;line-height:1.6;">
           These are the most common taxi tricks our users encounter:
         </p>
@@ -156,10 +166,12 @@ function email2Html(email: string, feature: string): string {
             <p style="margin:0;font-size:13px;color:#71717a;">Legitimate airport taxis queue at marked stands. Anyone approaching you in arrivals offering a taxi is almost certainly a tout charging 3–5× the metered rate.</p>
           </td></tr>
         </table>`,
-      ctaLabel: 'Check fares for my destination →',
-      ctaUrl: 'https://www.hootling.com/taxi' }
+        ctaLabel: "Check fares for my destination →",
+        ctaUrl: "https://www.hootling.com/taxi",
+      };
 
-  return shell(`
+  return shell(
+    `
           <tr>
             <td style="background:#18181b;border:1px solid #27272a;border-radius:16px;padding:32px;">
               <p style="margin:0 0 16px;font-size:22px;font-weight:700;color:#ffffff;">${tip.headline}</p>
@@ -172,22 +184,25 @@ function email2Html(email: string, feature: string): string {
                 </td></tr>
               </table>
             </td>
-          </tr>`, footer(email))
+          </tr>`,
+    footer(email),
+  );
 }
 
 // ── Email 3: Cross-sell + bundle nudge (sent 7 days later) ───────────────────
 
 function email3Html(email: string, feature: string): string {
-  const isTipping = feature === 'tipping'
-  const crossProduct = isTipping ? 'taxi fares' : 'tipping customs'
+  const isTipping = feature === "tipping";
+  const crossProduct = isTipping ? "taxi fares" : "tipping customs";
   const crossUrl = isTipping
-    ? 'https://www.hootling.com/taxi'
-    : 'https://www.hootling.com/tipping'
+    ? "https://www.hootling.com/taxi"
+    : "https://www.hootling.com/tipping";
   const crossDesc = isTipping
-    ? 'Check the exact fare before you get in. 120+ cities, ±15% fare range, scam warnings included.'
-    : 'Know whether to tip, how much, and what to say. 50+ countries covered across 6 scenarios.'
+    ? "Check the exact fare before you get in. 160+ cities, ±15% fare range, scam warnings included."
+    : "Know whether to tip, how much, and what to say. 50+ countries covered across 10 scenarios.";
 
-  return shell(`
+  return shell(
+    `
           <tr>
             <td style="background:#18181b;border:1px solid #27272a;border-radius:16px;padding:32px;">
               <p style="margin:0 0 8px;font-size:22px;font-weight:700;color:#ffffff;">Travelling again? 🌍</p>
@@ -222,61 +237,80 @@ function email3Html(email: string, feature: string): string {
               </table>
 
             </td>
-          </tr>`, footer(email))
+          </tr>`,
+    footer(email),
+  );
 }
 
 // ── Route handler ─────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
   // Rate limit: 5 subscription attempts per IP per hour
-  const ip = getClientIp(req)
-  if (await isRateLimited('email_subscribe', ip, 5, 3600)) {
-    return Response.json({ error: 'Too many requests. Please try again later.' }, { status: 429 })
+  const ip = getClientIp(req);
+  if (await isRateLimited("email_subscribe", ip, 5, 3600)) {
+    return Response.json(
+      { error: "Too many requests. Please try again later." },
+      { status: 429 },
+    );
   }
 
   try {
-    const body = await req.json()
-    const { email, feature = 'taxi', bundleSessionId, referralSource } = body as {
-      email?: string
-      feature?: string
-      bundleSessionId?: string
-      referralSource?: string
-    }
+    const body = await req.json();
+    const {
+      email,
+      feature = "taxi",
+      bundleSessionId,
+      referralSource,
+    } = body as {
+      email?: string;
+      feature?: string;
+      bundleSessionId?: string;
+      referralSource?: string;
+    };
 
-    if (!email || typeof email !== 'string' || !EMAIL_RE.test(email)) {
-      return Response.json({ error: 'Invalid email address' }, { status: 400 })
+    if (!email || typeof email !== "string" || !EMAIL_RE.test(email)) {
+      return Response.json({ error: "Invalid email address" }, { status: 400 });
     }
 
     // Bundle email registration — stored in KV so the daily bundle-reminder cron can
     // check remaining token count and send a low-query nudge when 2 tokens remain.
     // Stored independently of Resend configuration (the reminder uses its own email path).
-    if (bundleSessionId && typeof bundleSessionId === 'string') {
-      const KV_TTL_90D = 90 * 86400
-      await kvSet(`bundle:email:${bundleSessionId}`, {
-        email,
-        purchaseDate: new Date().toISOString(),
-        bundleSessionId,
-        ...(referralSource ? { referralSource } : {}),
-      }, KV_TTL_90D)
-      console.log(`[email/subscribe] Registered bundle email for ${bundleSessionId}`)
+    if (bundleSessionId && typeof bundleSessionId === "string") {
+      const KV_TTL_90D = 90 * 86400;
+      await kvSet(
+        `bundle:email:${bundleSessionId}`,
+        {
+          email,
+          purchaseDate: new Date().toISOString(),
+          bundleSessionId,
+          ...(referralSource ? { referralSource } : {}),
+        },
+        KV_TTL_90D,
+      );
+      console.log(
+        `[email/subscribe] Registered bundle email for ${bundleSessionId}`,
+      );
     }
 
-    const apiKey     = process.env.RESEND_API_KEY
-    const audienceId = process.env.RESEND_AUDIENCE_ID
-    const fromEmail  = process.env.RESEND_FROM_EMAIL ?? 'hello@hootling.com'
+    const apiKey = process.env.RESEND_API_KEY;
+    const audienceId = process.env.RESEND_AUDIENCE_ID;
+    const fromEmail = process.env.RESEND_FROM_EMAIL ?? "hello@hootling.com";
 
     if (apiKey && audienceId) {
-      const resend = new Resend(apiKey)
+      const resend = new Resend(apiKey);
 
       // 1. Add contact to Resend Audiences mailing list
       const contactResult = await resend.contacts.create({
         email,
         audienceId,
         unsubscribed: false,
-      })
+      });
       if (contactResult.error) {
-        console.error('[email/subscribe] Resend contacts error:', contactResult.error)
-        return Response.json({ error: 'Failed to subscribe' }, { status: 500 })
+        console.error(
+          "[email/subscribe] Resend contacts error:",
+          contactResult.error,
+        );
+        return Response.json({ error: "Failed to subscribe" }, { status: 500 });
       }
 
       // 2. Send the 3-email nurture sequence.
@@ -284,23 +318,24 @@ export async function POST(req: NextRequest) {
       //    All sends are non-fatal: a failed send never blocks the UX response.
       const sends = [
         {
-          subject: 'Welcome to Hootling 🦉 — your travel toolkit',
+          subject: "Welcome to Hootling 🦉 — your travel toolkit",
           html: email1Html(email, feature),
           scheduledAt: undefined,
         },
         {
-          subject: feature === 'tipping'
-            ? '3 tipping mistakes travellers make 💸'
-            : '3 taxi scams to watch for 🚨',
+          subject:
+            feature === "tipping"
+              ? "3 tipping mistakes travellers make 💸"
+              : "3 taxi scams to watch for 🚨",
           html: email2Html(email, feature),
           scheduledAt: daysFromNow(3),
         },
         {
-          subject: 'Travelling again? One more Hootling feature to try 🌍',
+          subject: "Travelling again? One more Hootling feature to try 🌍",
           html: email3Html(email, feature),
           scheduledAt: daysFromNow(7),
         },
-      ]
+      ];
 
       for (const { subject, html, scheduledAt } of sends) {
         const result = await resend.emails.send({
@@ -309,20 +344,25 @@ export async function POST(req: NextRequest) {
           subject,
           html,
           ...(scheduledAt ? { scheduledAt } : {}),
-        })
+        });
         if (result.error) {
-          console.warn(`[email/subscribe] Send failed (${subject}):`, result.error)
+          console.warn(
+            `[email/subscribe] Send failed (${subject}):`,
+            result.error,
+          );
           // Continue — don't fail the whole sequence for one email
         }
       }
     } else {
       // Graceful fallback when Resend is not configured (local dev / staging)
-      console.log('[email/subscribe] (Resend not configured)', email, { feature })
+      console.log("[email/subscribe] (Resend not configured)", email, {
+        feature,
+      });
     }
 
-    return Response.json({ ok: true })
+    return Response.json({ ok: true });
   } catch (err) {
-    console.error('[email/subscribe]', err)
-    return Response.json({ error: 'Failed to subscribe' }, { status: 500 })
+    console.error("[email/subscribe]", err);
+    return Response.json({ error: "Failed to subscribe" }, { status: 500 });
   }
 }

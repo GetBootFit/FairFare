@@ -39,7 +39,7 @@ function buildJsonLd() {
     },
     {
       q: "Which countries are covered for tipping?",
-      a: "50+ countries, 6 scenarios each.",
+      a: "50+ countries, 10 scenarios each.",
     },
     {
       q: "What are the scam warnings based on?",

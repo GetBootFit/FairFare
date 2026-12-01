@@ -7,8 +7,8 @@ export default function HomePage() {
         Hootling is an instant taxi fare checker and tipping guide for
         international travellers. Check accurate fare ranges in 160+ cities
         using real local meter rates, get city-specific scam warnings, and look
-        up tipping customs for 50+ countries — restaurants, hotels, taxis, bars,
-        tour guides, and delivery. No account required. Results in seconds.
+        up tipping customs for 50+ countries across 10 scenarios. No account
+        required. Results in seconds.
       </p>
       <HomeContent />
     </>

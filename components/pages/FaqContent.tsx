@@ -34,7 +34,7 @@ function getEnglishContent(): FaqStrings {
     q4: "Which cities are covered for taxi fares?",
     a4: "Hootling covers 160+ cities across every continent, including major tourist destinations in Asia, Europe, the Americas, Africa, and the Middle East. If your city is not in our dataset, the result will include a note to verify the fare directly with your driver.",
     q5: "Which countries are covered for tipping?",
-    a5: "Tipping guides are available for 50+ countries including all major travel destinations. The guide covers six scenarios: restaurants, taxis, hotel porters, bars, tour guides, and delivery.",
+    a5: "Tipping guides are available for 50+ countries including all major travel destinations. The guide covers 10 scenarios: restaurants, taxis, hotel porters, bars, tour guides, food delivery, spa & massage, room service, hair & beauty, and airport porters.",
     q6: "What are the scam warnings based on?",
     a6: "Scam warnings are researched and tailored to each city — covering well-known issues like meter tampering, unofficial taxis, and fixed-price scams. They reflect patterns specific to your destination and are updated every 90 days. They are a starting point for awareness, not a guarantee of current conditions.",
     q7: "Is there a limit to how many searches I can do?",
