@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -24,8 +24,13 @@ import { BlogAffiliateCard } from "@/components/BlogAffiliateCard";
 // Regenerate at most once every 24 h (airport rate data changes infrequently)
 export const revalidate = 86400;
 
+// Codes are lowercased here -- getAllAirportCodes() returns the uppercase IATA
+// keys AIRPORT_DATA is stored under, but the sitemap (and every URL this app
+// hands out) uses lowercase. Statically building the uppercase form while the
+// sitemap advertised lowercase meant Google could index either, each declaring
+// itself canonical -- a real "duplicate without user-selected canonical".
 export function generateStaticParams() {
-  return getAllAirportCodes().map((code) => ({ code }));
+  return getAllAirportCodes().map((code) => ({ code: code.toLowerCase() }));
 }
 
 // ── Metadata ──────────────────────────────────────────────────────────────────
@@ -52,11 +57,11 @@ export async function generateMetadata({
   return {
     title: `${airport.code} Taxi to ${topDests.join(", ")} — Fares & Scam Warnings (${year})`,
     description: `Taxi from ${airport.name}: ${airport.approxCityFare}. Routes to ${topDests.slice(0, 2).join(", ")} and more. Meter rates, scam alerts and alternatives for ${year}.`,
-    alternates: { canonical: `${APP_URL}/taxi/airport/${code}` },
+    alternates: { canonical: `${APP_URL}/taxi/airport/${code.toLowerCase()}` },
     openGraph: {
       title: `${airport.code} Taxi Fares to ${topDests.slice(0, 2).join(" & ")} (${year}) | Hootling`,
       description: `${airport.approxCityFare} · Scam warnings · Compare taxi vs transfer vs transit · ${airport.city} ${year}.`,
-      url: `${APP_URL}/taxi/airport/${code}`,
+      url: `${APP_URL}/taxi/airport/${code.toLowerCase()}`,
       type: "website",
       images: [
         {
@@ -83,6 +88,14 @@ export default async function AirportPage({
   params: Promise<{ code: string }>;
 }) {
   const { code } = await params;
+  // Normalize case before anything else -- getAirportData() looks up
+  // case-insensitively, so /BKK and /bkk both render successfully, each
+  // declaring itself canonical. Redirect permanently to the lowercase form
+  // (matching generateStaticParams and the sitemap) so only one URL is ever
+  // actually indexable.
+  if (code !== code.toLowerCase()) {
+    permanentRedirect(`/taxi/airport/${code.toLowerCase()}`);
+  }
   const airport = getAirportData(code);
   if (!airport) notFound();
 
@@ -91,7 +104,7 @@ export default async function AirportPage({
   const APP_URL = (
     process.env.NEXT_PUBLIC_APP_URL ?? "https://www.hootling.com"
   ).replace(/\/$/, "");
-  const relatedAirports = getRelatedAirports(code);
+  const relatedAirports = getRelatedAirports(airport.code);
 
   // Transfer partners for the airport zone — Kiwitaxi, Welcome Pickups, GetTransfer.
   // Fetched server-side so the strip renders in the initial HTML (no client JS needed).
@@ -116,7 +129,7 @@ export default async function AirportPage({
         "@type": "ListItem",
         position: 3,
         name: `${airport.name} Taxi Fares`,
-        item: `${APP_URL}/taxi/airport/${code}`,
+        item: `${APP_URL}/taxi/airport/${code.toLowerCase()}`,
       },
     ],
   };
@@ -408,7 +421,7 @@ export default async function AirportPage({
               {relatedAirports.map((ap) => (
                 <Link
                   key={ap.code}
-                  href={`/taxi/airport/${ap.code}`}
+                  href={`/taxi/airport/${ap.code.toLowerCase()}`}
                   className="flex flex-col items-center gap-1 bg-zinc-900 border border-zinc-800 hover:border-zinc-700 rounded-xl p-3 transition-colors group text-center"
                 >
                   <span className="text-sm font-bold text-white">

@@ -567,7 +567,7 @@ export default async function LocaleBlogArticlePage({
                 {airportData.city}
               </p>
               <Link
-                href={`/taxi/airport/${airportData.code}`}
+                href={`/taxi/airport/${airportData.code.toLowerCase()}`}
                 className="inline-flex items-center gap-1.5 text-xs text-purple-400 hover:text-purple-300 font-medium mt-2 transition-colors"
               >
                 {airportData.name} <ArrowRight size={11} />
