@@ -37,7 +37,13 @@ function verifyToken(slug: string, token: string, exp: number): boolean {
   // Check expiry first (fast path — no crypto needed if already expired)
   if (Date.now() / 1000 > exp) return false
 
-  const secret = process.env.ADMIN_SECRET ?? 'hootling-dev-secret'
+  const secret = process.env.ADMIN_SECRET
+  // Fail closed if the secret isn't configured — a hardcoded fallback here
+  // would be visible in source and let anyone forge a valid approval token.
+  if (!secret) {
+    console.error('[approve-post] ADMIN_SECRET is not configured')
+    return false
+  }
   const expected = createHmac('sha256', secret)
     .update(`approve:${slug}:${exp}`)
     .digest('hex')

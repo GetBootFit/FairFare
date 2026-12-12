@@ -21,7 +21,13 @@ import { createHmac } from 'crypto'
 
 function isAuthorized(req: NextRequest): boolean {
   const cronSecret = process.env.CRON_SECRET
-  if (!cronSecret) return true
+  // Fail closed if unset — this endpoint generates and stages new blog
+  // content and emails an approval link; failing open would make it
+  // callable by anyone on the public internet.
+  if (!cronSecret) {
+    console.error('[weekly-post] CRON_SECRET is not configured')
+    return false
+  }
   const auth = req.headers.get('authorization')
   return auth === `Bearer ${cronSecret}`
 }
@@ -38,7 +44,10 @@ function isAuthorized(req: NextRequest): boolean {
  * @returns { token, exp } — both must be included in the approval URL
  */
 export function createApprovalToken(slug: string): { token: string; exp: number } {
-  const secret = process.env.ADMIN_SECRET ?? 'hootling-dev-secret'
+  const secret = process.env.ADMIN_SECRET
+  if (!secret) {
+    throw new Error('ADMIN_SECRET is not configured — cannot issue approval tokens')
+  }
   // Expire 7 days from now (matches blog:staged KV TTL)
   const exp = Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60
   const token = createHmac('sha256', secret)
