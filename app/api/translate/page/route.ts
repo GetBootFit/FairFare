@@ -1,21 +1,12 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { kvGet, kvSet } from "@/lib/kv";
 import { getUSDPrices } from "@/lib/currency";
+import { PAGE_CONTENT_VERSION as CONTENT_VERSION } from "@/lib/page-translation-version";
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 // 365 days — safe because CONTENT_VERSION in the KV key forces a full refresh
 // whenever English source content is edited. No need for a shorter TTL.
 const KV_TTL = 365 * 24 * 60 * 60;
-
-/**
- * Bump this string any time the English source content changes.
- * The version is embedded in every KV key, so old translations are
- * automatically abandoned (they expire after 90 days) and fresh
- * translations are generated on the next visitor request per language.
- *
- * Format: 'vYYYYMMDD' — e.g. 'v20260320' for 20 March 2026.
- */
-const CONTENT_VERSION = "v20261201";
 
 const LOCALE_LANGUAGE: Record<string, string> = {
   ar: "Arabic",

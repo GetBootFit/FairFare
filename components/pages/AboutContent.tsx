@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { getUSDPrices } from "@/lib/currency";
+import { PAGE_CONTENT_VERSION } from "@/lib/page-translation-version";
 
 type AboutStrings = Record<string, string>;
 
@@ -84,7 +85,7 @@ export function AboutContent() {
       setS(getEnglishContent());
       return;
     }
-    const cacheKey = `page_translation:about:${locale}`;
+    const cacheKey = `page_translation:about:${locale}:${PAGE_CONTENT_VERSION}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {

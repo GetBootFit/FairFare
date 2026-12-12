@@ -12,6 +12,7 @@ import {
   Mail,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { PAGE_CONTENT_VERSION } from "@/lib/page-translation-version";
 
 type BusinessStrings = Record<string, string>;
 
@@ -120,7 +121,7 @@ export function BusinessContent() {
       setS(getEnglishContent());
       return;
     }
-    const cacheKey = `page_translation:business:${locale}`;
+    const cacheKey = `page_translation:business:${locale}:${PAGE_CONTENT_VERSION}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {

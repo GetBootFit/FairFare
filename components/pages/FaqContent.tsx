@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { getUSDPrices } from "@/lib/currency";
+import { PAGE_CONTENT_VERSION } from "@/lib/page-translation-version";
 
 type FaqStrings = Record<string, string>;
 
@@ -108,7 +109,7 @@ export function FaqContent() {
       setS(getEnglishContent());
       return;
     }
-    const cacheKey = `page_translation:faq:${locale}`;
+    const cacheKey = `page_translation:faq:${locale}:${PAGE_CONTENT_VERSION}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
